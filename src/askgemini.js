@@ -35,7 +35,7 @@ const first = await ai.models.generateContent({
   contents,
   config: {
     ...config.config,
-    tools: [{ functionDeclarations: [menuTool] }, { googleSearch: {} }],
+    tools: [{ functionDeclarations: [menuTool] }],
   },
 });
 

@@ -66,11 +66,13 @@ const stockTool = {
   strict: true,
 };
 
+let cachedMenu;
+
 async function runTool(call) {
   console.log("\nCall: ", call);
   if (call.name === "getMenu") {
-    const menu = await getMenu();
-    return menu; // fixed: previously missing
+    cachedMenu ??= await getMenu();
+    return cachedMenu;
   } else if (call.name === "getStock") {
     const { itemId } = JSON.parse(call.arguments);
     console.log("\nStock itemId: ", itemId);

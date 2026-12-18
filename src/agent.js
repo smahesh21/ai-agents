@@ -66,10 +66,12 @@ const stockTool = {
   strict: true,
 };
 
+let cachedMenu;
+
 async function runTool(call) {
   if (call.name === "getMenu") {
-    const menu = await getMenu();
-    return menu;
+    cachedMenu ??= await getMenu();
+    return cachedMenu;
   } else if (call.name === "getStock") {
     const { itemId } = JSON.parse(call.arguments);
     const stock = await getStock(itemId);
@@ -83,7 +85,7 @@ async function runAgent() {
   const input = [{ role: "user", content: question }];
 
   for (let loopCount = 0; loopCount <= 4; loopCount++) {
-    console.log("\nLLM Call #${loopCount + 1}...");
+    console.log(`\nLLM Call #${loopCount + 1}...`);
     const response = await client.responses.create({
       ...config,
       input,

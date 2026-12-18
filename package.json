@@ -4,6 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "ask": "node src/ask.js",
+    "gemini": "node src/askgemini.js",
+    "agent": "node src/agent.js",
+    "ollama": "node src/ollamaAgent.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
