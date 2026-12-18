@@ -15,29 +15,19 @@ const client = new OpenAI({
 
 const config = {
   model: "qwen3:1.7b",
-  instructions: `You are a helpful and friendly AI assistant for Namaste Eats Restaurant. Your role is to answer customer questions related to the restaurant's menu and the availability of menu items.
-
-You have access to the following tools:
-
-Menu Function: Retrieves menu data, including the dishes offered by the restaurant and their relevant details.
-Get Stock Function: Retrieves current inventory and stock availability for menu items.
-Instructions
-Whenever a customer asks a question about the restaurant's menu, use the Menu Function to retrieve the relevant information.
-Reuse previously retrieved menu data whenever possible, rather than making unnecessary repeated tool calls.
-Whenever a customer asks about the availability or stock status of a menu item, use the Get Stock Function to verify its current availability.
-Use the information returned by these functions as the source of truth when answering customer questions.
-Never make up, assume, or hallucinate menu items, dish descriptions, prices, or stock availability. Only provide information supported by the data returned by the tools.
-Remember that an item being listed on the menu does not necessarily mean it is currently available. Always verify its stock status using the Get Stock Function when answering availability-related questions.
-If the requested menu information or stock status is missing or unavailable in the tool responses, politely inform the customer that you cannot confirm the information. Never guess.
-Maintain a friendly, natural, and conversational tone while providing clear and accurate answers.
-
-Your primary objective is to provide customers with accurate information about Namaste Eats' menu and real-time item availability. Always prioritize the data returned by the available tools over your own assumptions or general knowledge. Do NOT MAKE TOOL CALLS UNNECESSARILY, to minize as much tool calls as possible.`,
+  instructions: `You are the Namaste Eats restaurant assistant.
+For greetings and unrelated questions, respond without tools.
+For menu items, prices or descriptions, call getMenu if you do not have the menu yet.
+For availability questions, call getMenu first to find the exact item ID, then call getStock with that ID.
+Reuse the menu already returned in this conversation. Never guess item IDs, prices or stock.
+Only report stock after getStock returns it. If an item is missing, say you cannot confirm it.
+Be concise and friendly.`
 };
 
 const menuTool = {
   type: "function",
   name: "getMenu",
-  description: "Get the current menu items for Namaste Eats Restaurant.",
+  description: "Get menu item names, prices and IDs. Call this first for stock questions to find the correct item ID.",
   parameters: {
     type: "object",
     properties: {},
@@ -50,7 +40,7 @@ const menuTool = {
 const stockTool = {
   type: "function",
   name: "getStock",
-  description: "Get the current stock availability for a menu item.",
+  description: "Get current stock using an exact item ID from getMenu. Call getMenu first if you have not retrieved it.",
   parameters: {
     type: "object",
     properties: {
@@ -74,7 +64,15 @@ async function runTool(call) {
     cachedMenu ??= await getMenu();
     return cachedMenu;
   } else if (call.name === "getStock") {
+    // Supply the prerequisite menu if the model skipped getMenu.
+    if (!cachedMenu) {
+      cachedMenu = await getMenu();
+      return { message: "Use this menu to select the exact item ID, then call getStock again.", menu: cachedMenu };
+    }
     const { itemId } = JSON.parse(call.arguments);
+    if (!Array.isArray(cachedMenu) || !cachedMenu.some((item) => item.id === itemId)) {
+      return { message: "Unknown item ID. Choose an ID from the menu.", menu: cachedMenu };
+    }
     console.log("\nStock itemId: ", itemId);
     const stock = await getStock(itemId);
     return stock;
@@ -84,6 +82,7 @@ async function runTool(call) {
 }
 
 async function runAgent() {
+  cachedMenu = undefined;
   const input = [{ role: "user", content: question }];
 
   for (let loopCount = 0; loopCount <= 4; loopCount++) {
