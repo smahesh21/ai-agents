@@ -1,0 +1,5 @@
+[
+	{"id": "P01", "name": "Paneer Roll", "pricePaise": 22000},
+	{"id": "V02", "name": "Veg Wrap", "pricePaise": 16000},
+	{"id": "D03", "name": "Masala Dosa", "pricePaise": 18000}
+]
