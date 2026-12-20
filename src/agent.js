@@ -74,7 +74,7 @@ const infoTool = {
     "Get the restaurant general information about owner, timings,etc.",
   parameters: {
     type: "object",
-    propertires: {},
+    properties: {},
     required: [],
     additionalProperties: false,
   },
