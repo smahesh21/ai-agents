@@ -3,6 +3,7 @@ import OpenAI from "openai";
 import dotenv from "dotenv";
 import { getMenu } from "./menu.js";
 import { getStock } from "./stock.js";
+import { getInfo } from "./info.js";
 dotenv.config();
 
 const question =
@@ -66,6 +67,20 @@ const stockTool = {
   strict: true,
 };
 
+const infoTool = {
+  type: "function",
+  name: "getInfo",
+  description:
+    "Get the restaurant general information about owner, timings,etc.",
+  parameters: {
+    type: "object",
+    propertires: {},
+    required: [],
+    additionalProperties: false,
+  },
+  strict: true,
+};
+
 let cachedMenu;
 
 async function runTool(call) {
@@ -76,6 +91,9 @@ async function runTool(call) {
     const { itemId } = JSON.parse(call.arguments);
     const stock = await getStock(itemId);
     return stock;
+  } else if (call.name === "getInfo") {
+    const info = await getInfo();
+    return info;
   } else {
     throw new Error(`Unknown tool: ${call.name}`);
   }
@@ -89,7 +107,7 @@ async function runAgent() {
     const response = await client.responses.create({
       ...config,
       input,
-      tools: [menuTool, stockTool],
+      tools: [menuTool, stockTool, infoTool],
       tool_choice: loopCount === 4 ? "none" : "auto",
       parallel_tool_calls: false,
     });
