@@ -1,0 +1,1 @@
+Delivery charges depend on the food subtotal before delivery fees. The minimum food subtotal for delivery is ₹99. For a food subtotal of ₹99 or more but below ₹499, delivery costs ₹40. Delivery is free when the food subtotal is ₹499 or more.
