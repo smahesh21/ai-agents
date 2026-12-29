@@ -3,6 +3,7 @@ import { infoTool, menuTool, stockTool } from "../tools.js";
 import dotenv from "dotenv";
 import { policyTool } from "../policyTool.js";
 import { ChatOllama } from "@langchain/ollama";
+import { ChatGoogle } from "@langchain/google";
 dotenv.config();
 
 const agent = createAgent({
