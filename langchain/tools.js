@@ -7,14 +7,14 @@ import { getInfo } from "../src/info.js";
 export const menuTool = tool(() => getMenu(), {
   name: "menuTool",
   description:
-    "This is a tool to get the information about the full menu of Namaste Eats Restaurant.",
+    "Get the full Namaste Eats menu, including exact item IDs. Call this before stockTool when checking an item's availability.",
   schema: z.object({}),
 });
 
 export const stockTool = tool(({ itemId }) => getStock(itemId), {
   name: "stockTool",
   description:
-    "This is a tool to fetch the stock availability of the item with itemId.",
+    "Get current stock for a menu item. Use the exact itemId returned by menuTool. Call menuTool first if you have not retrieved the menu in this conversation.",
   schema: z.object({
     itemId: z.string(),
   }),

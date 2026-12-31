@@ -6,7 +6,6 @@ export async function getStock(itemId) {
     throw new Error(`Could not fetch stock: ${res.status}`);
   }
   const stock = await res.json();
-  console.log(stock);
   console.log(`Stock -- ${itemId}`, stock[itemId]);
   return stock[itemId] ?? { message: `Stock is unknown for ${itemId}` };
 }

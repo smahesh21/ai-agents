@@ -4,7 +4,7 @@ import { ChatOllama } from "@langchain/ollama";
 
 dotenv.config();
 
-const model = new ChatOllama({
+export const model = new ChatOllama({
   model: "qwen3:1.7b",
   temperature: 0,
   maxRetries: 2,
