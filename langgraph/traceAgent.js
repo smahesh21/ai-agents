@@ -1,4 +1,3 @@
-import { tool } from "@langchain/core/tools";
 import { agentGraph } from "./agent.js";
 
 const updates = await agentGraph.stream(
@@ -15,11 +14,11 @@ const updates = await agentGraph.stream(
   { streamMode: "updates", recursionLimit: 20 },
 );
 
-for await (const { model, tools } of updates) {
-  if (model) {
-    const reply = model.messages[0];
+for await (const { llm, tools } of updates) {
+  if (llm) {
+    const reply = llm.messages[0];
     const call = reply.tool_calls?.[0];
-    if (call) console.log("Result: ", call.name, call.args);
+    if (call) console.log("Call: ", call.name, call.args);
     else console.log("Answer: ", reply.content);
   }
 

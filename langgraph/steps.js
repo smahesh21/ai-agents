@@ -15,12 +15,15 @@ export async function lookup({ itemId, quantity }) {
   if (!item) {
     return { reason: `There is no item available with Itemid -- ${itemId}` };
   }
-  const unitPrice = item?.pricePaise;
-  if (unitPrice < 100) {
+  const unitPrice = item.pricePaise;
+  if (!Number.isInteger(unitPrice) || unitPrice < 100) {
     return { reason: "Price is unavailable" };
   }
   const available = await getStock(itemId);
-  if (available < 0) {
+  if (!Number.isInteger(available)) {
+    return { reason: `Stock is unknown for ${itemId}` };
+  }
+  if (available <= 0) {
     return { reason: "Stock is empty" };
   }
   if (available < quantity) {
