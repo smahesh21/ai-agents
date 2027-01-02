@@ -8,6 +8,10 @@
     "gemini": "node src/askgemini.js",
     "agent": "node src/agent.js",
     "ollama": "node src/ollamaAgent.js",
+    "serve": "node src/server.js",
+    "ingest": "node rag/index.js",
+    "query": "node rag/query.js",
+    "trace": "node langgraph/traceAgent.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

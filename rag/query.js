@@ -1,13 +1,12 @@
-import { COLLECTION_NAME, createEmbeddings, qdrant } from "./store.js";
+import { buildContext } from "./buildContext.js";
+import { generateResponse } from "./generateResponse.js";
+import { searchPolicies } from "./searchPolicies.js";
 
-export async function searchPolicies(query) {
-  const [vector] = await createEmbeddings([query]);
-  const response = await qdrant.query(COLLECTION_NAME, {
-    query: vector,
-    limit: 2,
-    with_payload: true,
-  });
+// Pass a question as command-line arguments; keep a demo default for convenience.
+const query = process.argv.slice(2).join(" ").trim() || "What are the delivery charges?";
 
-  return response.points.map((point) => point.payload);
-}
-// console.log(await searchPolicies("What are the delivery charges?"));
+const relevantChunks = await searchPolicies(query);
+const context = buildContext(relevantChunks);
+
+const response = await generateResponse(query, context);
+console.log(response);
