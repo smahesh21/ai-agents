@@ -3,7 +3,7 @@ import { fetchData } from "./fetchData.js";
 export async function getMenu() {
   console.log("Fetching menu....");
 
-  const response = await fetchData("menu.json");
+  const response = await fetchData("menu");
   if (!response.ok) {
     throw new Error(`Could not fetch menu: ${response.status}`);
   }
